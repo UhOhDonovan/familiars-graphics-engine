@@ -1,6 +1,6 @@
-.vscode
 build
 main
 out
 include/cglm
 *.zip
+glfw-3.4

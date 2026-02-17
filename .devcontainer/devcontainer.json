@@ -1,0 +1,42 @@
+{
+	"name": "Familiars Graphics Engine",
+	"build": {
+		"dockerfile": "Dockerfile"
+	},
+	"customizations": {
+		"vscode": {
+			// "settings": {
+			// 	"remote.downloadExtensionsLocally": true,
+			// 	"telemetry.enableTelemetry": false,
+			// 	"extensions.ignoreRecommendations": false,
+			// 	"workbench.remoteIndicator.showExtensionRecommendations": false
+			// },
+			"extensions": [
+				"ms-vscode.cpptools",
+				"kunalg.library-documentation-cpp",
+				"danielpinto8zz6.c-cpp-compile-run",
+				"ms-vscode.cpptools-extension-pack",
+				"ms-azuretools.vscode-docker",
+				"xaver.clang-format"
+			]
+		}
+	},
+	// "containerEnv": {
+	// 	"DISPLAY": ":0"
+	// },
+	// "mounts": [
+	// 	"source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,consistency=cached"
+	// ],
+	"runArgs": [
+		"--privileged",
+		"--net",
+		"host",
+		"-e",
+		"DISPLAY=:0",
+		"-e",
+		"XAUTHORITY=/tmp/.Xauthority",
+		"-v",
+		"${localEnv:HOME}/.Xauthority:/tmp/.Xauthority",
+		"--volume=/tmp/.X11-unix:/tmp/.X11-unix"
+	]
+}
