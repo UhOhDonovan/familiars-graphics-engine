@@ -4,3 +4,5 @@ out
 include/cglm
 *.zip
 glfw-3.4
+*.tar.gz
+cglm

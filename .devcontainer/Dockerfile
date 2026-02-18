@@ -33,3 +33,10 @@ RUN wget 'https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.zip' \
 	&& make install -C $PWD/glfw-3.4/build --directory=$PWD/glfw-3.4/build \
 	&& rm -rf glfw-3.4*
 	
+# Install cglm
+RUN echo $PWD
+
+RUN wget 'https://github.com/recp/cglm/archive/refs/tags/v0.9.6.tar.gz' \
+	&& tar -xvzf v0.9.6.tar.gz \
+	&& cp -r $PWD/cglm-0.9.6/include/cglm $PWD/include \
+	&& rm -rf cglm-0.9.6 v0.9.6.tar.gz
