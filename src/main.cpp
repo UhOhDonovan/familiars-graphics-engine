@@ -1,10 +1,17 @@
+#include <cglm/affine.h>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include <stdio.h>
 #include <math.h>
-#include <shader.h>
+#define _Bool bool
+extern "C" {
+	#include <shader.h>
+}
+#undef _Bool
 #include <stb_image.h>
-#include <cglm/cglm.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 void process_input(GLFWwindow *window);
@@ -70,12 +77,11 @@ int main()
     //-------------------------- Transform Vectors ----------------------------
     //-------------------------------------------------------------------------
 
-	// mat4 iden;
-	// glm_mat4_identity(iden);
-
-
-	// float translation_vec[] = {1.0f, 1.0f, 0.0f};
-	// glm_translate(transformation_mat, translation_vec);
+    // glm::vec4 vec(1.0f, 0.0f, 0.0f, 1.0f);
+    // glm::mat4 trans = glm::mat4(1.0f);
+    // trans = glm::translate(trans, glm::vec3(1.0f, 1.0f, 0.0f));
+    // vec = trans * vec;
+    // std::cout << vec.x << vec.y << vec.z << std::endl;
 
 	//-------------------------------------------------------------------------
 	//-------------------------- Load Textures --------------------------------
@@ -208,54 +214,41 @@ int main()
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, textures[1]);
 
-		mat4 transformation_mat;
+        glm::mat4 transformation_mat = glm::mat4(1.0f);
 
-		float translation_vec[] = {-0.5f, 0.5f, 0.0f};
-		glm_translate_make(transformation_mat, translation_vec);
+        transformation_mat = glm::rotate(transformation_mat, glm::radians(90.0f), glm::vec3(0.0, 0.0, 1.0));
+        transformation_mat = glm::scale(transformation_mat, glm::vec3(0.5, 0.5, 0.5));
 
-		float timeValue = glfwGetTime();
+        float timeValue = glfwGetTime();
 
-		// float rotate_axis[] = {0.0f, 0.0f, 1.0f};
-		// glm_spin(transformation_mat, 90.0f * M_PI / 180.0f, rotate_axis);
-		// glm_rotate(transformation_mat, -(float)glfwGetTime(), rotate_axis);
-
-		glm_scale_uni(transformation_mat, sin(timeValue) / 2.0f);
-
-		glUseProgram(shader_program.ID);
+        glUseProgram(shader_program.ID);
         glBindVertexArray(VAOs[0]);
-		// float xOffset0 = (sin(timeValue) / 2.0f);
-		float xOffset0 = 0;
-		glUniformMatrix4fv(glGetUniformLocation(shader_program.ID, "transform"), 1, GL_FALSE, transformation_mat[0]);
+        // float xOffset0 = (sin(timeValue) / 2.0f);
+        float xOffset0 = 0;
+        glUniformMatrix4fv(glGetUniformLocation(shader_program.ID, "transform"), 1, GL_FALSE, glm::value_ptr(transformation_mat));
         setFloat(shader_program.ID, "xOffset", &xOffset0, 1);
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
         float xOffset1 = 0;
 
-		mat4 transformation_mat_2;
+        glm::mat4 transformation_mat_2 = glm::mat4(1.0f);
 
-		// Translate
-		float translation_vec_2[] = {0.5f, -0.5f, 0.0f};
-		glm_translate_make(transformation_mat_2, translation_vec_2);
-
-		// Rotate
-		float rotate_axis[] = {0.0f, 0.0f, 1.0f};
-		// glm_spin(transformation_mat, 90.0f * M_PI / 180.0f, rotate_axis);
-		glm_rotate(transformation_mat_2, (float)glfwGetTime(), rotate_axis);
-
-		// Scale
-		// glm_scale_uni(transformation_mat, 0.5f);
+        // Translate
+        transformation_mat_2 = glm::translate(transformation_mat_2, glm::vec3(0.5f, -0.5f, 0.0f));
+        // Rotate
+        transformation_mat_2 = glm::rotate(transformation_mat_2, (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f));
 
 
-		// int vertexColorLocation = glGetUniformLocation(shader_program.ID, "ourColor");
+        // int vertexColorLocation = glGetUniformLocation(shader_program.ID, "ourColor");
         // glUseProgram(shader_program.ID);
         // glUniform4f(vertexColorLocation, 0.0f, greenValue, 0.0f, 1.0f);
         glBindVertexArray(VAOs[1]);
-		glUniformMatrix4fv(glGetUniformLocation(shader_program.ID, "transform"), 1, GL_FALSE, transformation_mat_2[0]);
+        glUniformMatrix4fv(glGetUniformLocation(shader_program.ID, "transform"), 1, GL_FALSE, glm::value_ptr(transformation_mat_2));
         setFloat(shader_program.ID, "xOffset", &xOffset1, 1);
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-		
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
-		// Swap buffers
+
+        // Swap buffers
         glfwSwapBuffers(window);
     }
 
